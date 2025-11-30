@@ -1,0 +1,114 @@
+<html>
+<head>
+    <title>パーチ卍</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+    <h1>パーチ卍へようこそ！</h1>
+
+    <div class="container">
+        <h4>パーチ卍とは</h4>
+        <p>・音スポで暴れることを目的としたコミュニティです。ここでは、メンバー同士が交流し、楽しい時間を過ごすことができます。</p>
+        <p>・音スポを楽しくさせるための活動を行います。</p>
+    </div>
+    <p></p>
+    <div class="container">
+        <h4>パーチ卍の入り方</h4>
+        <p>1. パーチ卍のメンバーに「入りたい」と伝える</p>
+        <p>2. 音スポで暴れる。</p>
+    </div>
+    <p></p>
+
+    <div class="container">
+        <h4>注意事項</h4>
+        <p>・他の利用者に迷惑をかけないようにしましょう。</p>
+        <p>・ルールを守り、楽しい時間を過ごしましょう。</p>
+    </div>
+    <p></p>
+    <div>
+        <h4>リンク集</h4>
+        <p><a href="https://www.youtube.com/@MC_IQ20202">運営のYouTubeチャンネル</a></p>
+        <p><a href="https://mmrc.vercel.app">運営のホームページ</a></p>
+    </div>
+    <div class="container">
+        <h4>お問い合わせ</h4>
+        <p>ご質問やご意見がございましたら、以下のチャットでお知らせください。</p>
+
+        <div id="chat-box">
+            <ul id="chat-list"></ul>
+        </div>
+        <p></p>
+
+        
+            <input id="user" placeholder="username" onkeypress="if(event.key === 'Enter') send()">
+            <input id="msg" placeholder="message" onkeypress="if(event.key === 'Enter') send()">
+            <button id="send-btn" class="button" onclick="send()">Send</button>
+        
+    </div>
+
+    <script>
+        const socket = io("https://mmrc.onrender.com/");
+
+        const list = document.getElementById("chat-list");
+        const input = document.getElementById("msg");
+        const user = document.getElementById("user");
+        const chatBox = document.getElementById("chat-box");
+
+        // 履歴の受信
+        socket.on("init", (messages) => {
+            list.innerHTML = "";
+            messages.forEach(m => addMessage(m));
+        });
+
+        // 新しいメッセージを受信
+        socket.on("chat", (m) => addMessage(m));
+
+        // 表示
+        function addMessage(m) {
+            const li = document.createElement("li");
+            const time = new Date(m.time).toLocaleTimeString();
+            const username = m.username || "anonymous";
+
+            li.innerHTML = `
+                <span style="color: var(--secondary-color);">${time}</span>
+                <span style="color: var(--primary-color);">[${username}]</span>: ${m.text}
+            `;
+
+            list.appendChild(li);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // 送信
+        function send() {
+            const msg = input.value.trim();
+            const username = user.value.trim() || "anonymous";
+
+            if (!msg) return;
+
+            if (username === "manmaru3219") {
+                socket.emit("chat", {
+                    text: msg,
+                    username: "<h4 style='color: red;'>運営:音スポで暴れる<a href='https://www.youtube.com/@MC_IQ20202'>Youtube</a></h4>"
+                });
+                return;
+            }
+
+            socket.emit("chat", {
+                text: msg,
+                username: username
+            });
+
+            input.value = "";
+        }
+    </script>
+    <p></p>
+    <p></p>
+    <p class="footer">© 2024 パーチ卍. All rights reserved.</p>
+
+</body>
+</html>
